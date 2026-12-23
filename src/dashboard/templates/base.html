@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Seitz Sparrows{% endblock %}</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,6 +268,7 @@
         footer.colophon .rule{border-top:1px solid rgba(232,217,180,.5); max-width:520px; margin:0 auto 10px}
         footer.colophon b{font-variant:small-caps; letter-spacing:.2em}
 
+        .chart-wrap{position:relative; height:260px; margin:4px 0}
         .live-dot{display:inline-block; width:10px; height:10px; border-radius:50%; background:#7da23f; box-shadow:0 0 0 4px rgba(125,162,63,.25); animation:pulse 1.6s infinite}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
         canvas{max-width:100%}

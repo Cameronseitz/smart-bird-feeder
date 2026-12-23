@@ -194,6 +194,34 @@ Threshold tuning:
 
 ---
 
+## Dashboard UI preview (laptop, no Pi needed)
+
+The dashboard (`src/dashboard/app.py`) is pure Flask + SQLite — no camera,
+TFLite, or Pi hardware required. Prototype styling locally:
+
+```bash
+pip install Flask Flask-Cors Pillow
+python -c "from src.dashboard.app import app; app.run(debug=True)"
+# open http://127.0.0.1:5000
+```
+
+With an empty DB the pages render empty (fine for layout work). To fill
+gallery/analytics/stats with throwaway data:
+
+```bash
+python scripts/seed_preview.py          # 10 fake zebra-finch visits
+python scripts/seed_preview.py --clear  # remove them again
+```
+
+Notes:
+- Seeder writes only to gitignored paths (`data/*.db`, `assets/best`,
+  `assets/captures`) — never run it on the Pi.
+- `references/` inspiration images are local-only, not committed.
+- Chart.js is vendored at `src/dashboard/static/chart.umd.min.js` so the
+  dashboard works fully offline.
+
+---
+
 ## Autostart on Plug-In (systemd)
 
 `systemd/bird-feeder.service` (vision `src/main.py`) + `systemd/bird-dashboard.service`

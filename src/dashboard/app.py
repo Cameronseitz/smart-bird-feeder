@@ -19,7 +19,11 @@ from src.database import BirdDatabase
 logging.basicConfig(level=getattr(logging, config.LOG_LEVEL, logging.INFO))
 logger = logging.getLogger(__name__)
 
-app = Flask(__name__, template_folder=str(BASE_DIR / "src/dashboard/templates"))
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "src/dashboard/templates"),
+    static_folder=str(BASE_DIR / "src/dashboard/static"),
+)
 CORS(app)
 
 db = BirdDatabase()
