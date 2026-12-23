@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 DB = ROOT / "data" / "bird_feeder.db"
-SRC = ROOT / "references" / "Zebra-finch-Taeniopygia-guttata-bird.webp"
 BEST = ROOT / "assets" / "best"
 CAP = ROOT / "assets" / "captures"
 
@@ -55,17 +54,37 @@ def clear():
     print(f"cleared {removed} preview visits + {n_files} preview files")
 
 
-def seed():
-    from PIL import Image  # pip install Pillow (laptop only)
+def _preview_image(species, i):
+    """Procedural placeholder frame — no reference photos needed."""
+    from PIL import Image, ImageDraw  # pip install Pillow (laptop only)
 
+    rng = random.Random(i)
+    paper = (236 - rng.randint(0, 12), 224 - rng.randint(0, 12), 192 - rng.randint(0, 10))
+    im = Image.new("RGB", (640, 360), paper)
+    d = ImageDraw.Draw(im)
+    # sky wash + perch + simple perched-bird silhouette
+    d.rectangle([0, 0, 640, 150], fill=(199 - i * 3, 214 - i * 2, 206 - i * 2))
+    d.rectangle([0, 300, 640, 360], fill=(122, 96, 66))
+    bx, by = 250 + rng.randint(-60, 60), 150 + rng.randint(-20, 20)
+    body = [(148 + (i * 37)) % 200 + 40, 110 + (i * 23) % 60, 90]
+    d.ellipse([bx - 70, by - 45, bx + 70, by + 55], fill=tuple(body))
+    d.ellipse([bx + 35, by - 75, bx + 95, by - 15], fill=tuple(body))
+    d.polygon([(bx + 90, by - 55), (bx + 120, by - 42), (bx + 90, by - 32)], fill=(200, 90, 40))
+    d.ellipse([bx + 55, by - 62, bx + 65, by - 52], fill=(20, 20, 20))
+    for s in range(4):
+        d.line([bx - 60 + s * 12, by + 40, bx - 80 + s * 12, by + 110],
+               fill=(30, 25, 20), width=3)
+    d.rectangle([0, 0, 639, 359], outline=(62, 46, 28), width=6)
+    d.text((18, 316), f"PREVIEW {i:02d} — {species}", fill=(46, 33, 19))
+    return im
+
+
+def seed():
     BEST.mkdir(parents=True, exist_ok=True)
     CAP.mkdir(parents=True, exist_ok=True)
-    if not SRC.exists():
-        sys.exit(f"reference image not found: {SRC}")
 
-    im = Image.open(SRC).convert("RGB")
-    for i in range(10):
-        im.save(BEST / f"preview_{i:02d}.jpg", "JPEG", quality=88)
+    for i, (sp, _, _) in enumerate(SPECIES):
+        _preview_image(sp, i).save(BEST / f"preview_{i:02d}.jpg", "JPEG", quality=88)
 
     now = datetime.now()
     con = sqlite3.connect(str(DB))
