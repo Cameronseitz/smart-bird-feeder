@@ -4,43 +4,325 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Seitz Sparrows{% endblock %}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
+        :root{
+            --kraft:#8f6b45;
+            --kraft-deep:#6b4d30;
+            --kraft-dark:#4a3520;
+            --paper:#ece0c0;
+            --paper-light:#f6eeda;
+            --paper-aged:#e2d3ac;
+            --paper-dark:#d3c092;
+            --ink:#2e2113;
+            --ink-soft:#5d4a30;
+            --ink-faint:#8a7452;
+            --rule:#9a7f58;
+            --rule-dark:#5d4429;
+            --oxblood:#772d20;
+            --olive:#5d6a38;
+            --ochre:#a97a24;
+            --teal-faded:#4f6b66;
+            --tape:rgba(238,224,182,.92);
+            --shadow:0 10px 28px rgba(46,30,12,.38), 0 2px 0 rgba(255,244,214,.25) inset;
+        }
+        *{box-sizing:border-box}
+        html{-webkit-text-size-adjust:100%}
+        body{
+            margin:0;
+            color:var(--ink);
+            font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            font-size:17px;
+            line-height:1.5;
+            background-color:var(--kraft);
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(255,236,190,.28), transparent 55%),
+                radial-gradient(ellipse at 85% 90%, rgba(43,28,12,.38), transparent 60%),
+                radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.10), transparent 75%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E"),
+                repeating-linear-gradient(93deg, rgba(62,42,20,.05) 0 2px, transparent 2px 9px),
+                repeating-linear-gradient(7deg, rgba(255,240,200,.05) 0 1px, transparent 1px 7px);
+            min-height:100vh;
+        }
+        /* faint vertical library binding on left */
+        body::before{
+            content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+            background:
+                linear-gradient(90deg, rgba(30,18,8,.42), rgba(30,18,8,.14) 42px, transparent 90px),
+                linear-gradient(270deg, rgba(30,18,8,.30), transparent 70px);
+        }
+        a{color:var(--oxblood)}
+        code, pre, .typewriter{font-family:'Special Elite','Courier New',monospace !important}
+
+        .folio{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:22px 18px 60px}
+
+        /* ── Masthead ── */
+        .masthead{
+            background:linear-gradient(180deg, var(--paper-light), var(--paper) 60%, var(--paper-aged));
+            border:1px solid #3a2b17;
+            outline:3px double rgba(93,68,41,.55);
+            outline-offset:-9px;
+            box-shadow:var(--shadow);
+            border-radius:3px 10px 4px 12px / 10px 4px 12px 4px;
+            padding:26px 28px 18px;
+            text-align:center;
+            position:relative;
+        }
+        .masthead::before, .masthead::after{
+            content:""; position:absolute; top:-13px; width:118px; height:30px;
+            background:linear-gradient(180deg, rgba(240,228,190,.95), rgba(214,196,150,.92));
+            border-left:1px dashed rgba(93,68,41,.4); border-right:1px dashed rgba(93,68,41,.4);
+            box-shadow:0 3px 8px rgba(46,30,12,.25);
+            opacity:.95;
+        }
+        .masthead::before{left:8%; transform:rotate(-6deg)}
+        .masthead::after{right:8%; transform:rotate(5deg)}
+        .mast-kicker{font-variant:small-caps; letter-spacing:.34em; font-size:12px; color:var(--ink-soft)}
+        .mast-title{font-family:'IM Fell English', Georgia, serif; font-size:clamp(30px,5vw,52px); line-height:1; margin:6px 0 2px; font-variant:small-caps; letter-spacing:.04em}
+        .mast-title em{font-style:italic}
+        .mast-sub{font-style:italic; color:var(--ink-soft); font-size:16px}
+        .mast-rule{border:0; border-top:1px solid var(--rule-dark); border-bottom:1px solid var(--rule); height:4px; margin:14px auto 10px; max-width:640px; position:relative}
+        .mast-rule::after{content:"❦"; position:absolute; left:50%; top:50%; transform:translate(-50%,-58%); background:var(--paper); padding:0 12px; color:var(--oxblood); font-size:15px}
+        .mast-nav{display:flex; flex-wrap:wrap; gap:10px 8px; justify-content:center; margin-top:12px}
+        .mast-nav a{
+            font-variant:small-caps; letter-spacing:.12em; font-size:15px; font-weight:700;
+            color:var(--ink); text-decoration:none; padding:10px 19px 9px;
+            background:transparent;
+            position:relative; isolation:isolate;
+        }
+        .mast-nav a::before{
+            content:""; position:absolute; inset:0; z-index:-1;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+                linear-gradient(180deg,#f2e6c8,#ddc99c 70%,#d3bd8d);
+            border-radius:3px 10px 4px 11px / 9px 4px 10px 5px;
+            box-shadow:0 3px 7px rgba(46,30,12,.35), inset 0 0 0 1px rgba(93,68,41,.25);
+            filter:url(#deckle-nav);
+        }
+        .mast-nav a:nth-child(1){transform:rotate(-.9deg)}
+        .mast-nav a:nth-child(2){transform:rotate(.7deg)}
+        .mast-nav a:nth-child(3){transform:rotate(-.5deg)}
+        .mast-nav a:nth-child(4){transform:rotate(.9deg)}
+        .mast-nav a:nth-child(2)::before{border-radius:9px 3px 10px 4px / 4px 10px 5px 9px}
+        .mast-nav a:nth-child(3)::before{border-radius:4px 11px 3px 9px / 10px 5px 9px 4px}
+        .mast-nav a:nth-child(4)::before{border-radius:10px 4px 9px 3px / 5px 9px 4px 10px}
+        .mast-nav a:hover::before{filter:url(#deckle-nav) brightness(1.07)}
+        .mast-nav a.active{color:var(--paper-light)}
+        .mast-nav a.active::before{background:linear-gradient(180deg,#43321b,#241a0c); box-shadow:0 3px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(216,185,106,.35)}
+        .mast-nav a.active i{color:#d8b96a}
+        .mast-meta{display:flex; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--ink-soft); font-variant:small-caps; letter-spacing:.14em; margin-top:10px; border-top:1px dotted var(--rule); padding-top:8px; flex-wrap:wrap}
+
+        main{margin-top:22px}
+
+        /* ── Plates / cards — torn scrapbook paper ──
+           Real fiber tear via SVG displacement on ::after only, so text in
+           .plate-inner is never distorted or clipped. No inner box-rule. */
+        .plate{
+            background:transparent;
+            border:0;
+            box-shadow:none;
+            padding:36px 36px 40px;
+            position:relative;
+        }
+        .plate::after{
+            content:""; position:absolute; inset:10px; z-index:0;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E"),
+                repeating-linear-gradient(88deg, rgba(255,250,230,.05) 0 1px, transparent 1px 7px),
+                linear-gradient(180deg, var(--paper-light) 0%, var(--paper) 55%, var(--paper-aged) 100%);
+            border-radius:6px 22px 8px 24px / 20px 8px 22px 10px;
+            box-shadow:inset 0 0 22px rgba(93,68,41,.22), inset 0 0 0 1px rgba(255,250,230,.35);
+            filter:url(#deckle-plate) drop-shadow(0 10px 18px rgba(46,30,12,.42));
+        }
+        /* occasional heavier chews — sprinkle .tear-1/2/3 on some plates */
+        .plate.tear-1::after{ inset:8px; border-radius:22px 6px 24px 8px / 8px 24px 10px 22px; filter:url(#deckle-mid) drop-shadow(0 12px 20px rgba(46,30,12,.45)); }
+        .plate.tear-2::after{ inset:6px; border-radius:8px 26px 10px 20px / 24px 10px 24px 8px; filter:url(#deckle-heavy) drop-shadow(0 12px 20px rgba(46,30,12,.48)); }
+        .plate.tear-3::after{ inset:9px; border-radius:18px 8px 20px 10px / 10px 20px 8px 18px; filter:url(#deckle-mid) drop-shadow(0 10px 18px rgba(46,30,12,.44)); }
+        .plate + .plate{margin-top:22px}
+        .plate::before{content:none}
+        .plate-inner{position:relative; z-index:1}
+        .plate-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:3px double var(--rule-dark); padding-bottom:10px; margin-bottom:14px}
+        .plate-no{font-variant:small-caps; letter-spacing:.22em; font-size:12px; color:var(--ink-soft)}
+        .plate-title{font-family:'IM Fell English', Georgia, serif; font-variant:small-caps; font-size:24px; letter-spacing:.03em; margin:0}
+        .plate-sub{font-style:italic; color:var(--ink-soft); font-size:15px; margin:2px 0 0}
+        .marginalia{font-family:'Caveat', cursive; color:#6d2c22; font-size:19px; transform:rotate(-1.5deg)}
+
+        .grid-2{display:grid; grid-template-columns:1fr; gap:20px}
+        .grid-3{display:grid; grid-template-columns:1fr; gap:20px}
+        .grid-cards{display:grid; grid-template-columns:1fr; gap:20px}
+        @media(min-width:760px){ .grid-2{grid-template-columns:1fr 1fr} .grid-cards{grid-template-columns:repeat(2,1fr)} }
+        @media(min-width:1080px){ .grid-3{grid-template-columns:1.7fr 1fr} .grid-cards{grid-template-columns:repeat(3,1fr)} }
+        @media(min-width:1300px){ .grid-cards.cols-4{grid-template-columns:repeat(4,1fr)} }
+
+        /* specimen photo frames */
+        .specimen{
+            background:#241a0d; border:1px solid #171008; outline:1px solid rgba(216,185,106,.35); outline-offset:3px;
+            border-radius:2px; overflow:hidden; position:relative;
+        }
+        .specimen img{display:block; width:100%; height:100%; object-fit:contain; background:#14100a}
+        .specimen .caption{
+            position:absolute; left:0; right:0; bottom:0; padding:18px 12px 8px;
+            background:linear-gradient(to top, rgba(10,6,2,.88), rgba(10,6,2,.45) 60%, transparent);
+            color:#efe2c2; display:flex; justify-content:space-between; gap:8px; align-items:flex-end;
+        }
+        .specimen .caption b{font-variant:small-caps; letter-spacing:.08em; font-size:16px}
+        .specimen .caption span{font-size:13px; font-style:italic; opacity:.85}
+
+        /* taped photo */
+        .taped{position:relative}
+        .taped::before, .taped.taped-single::after{
+            content:""; position:absolute; width:92px; height:26px; top:-12px;
+            background:linear-gradient(180deg, var(--tape), rgba(210,190,140,.9));
+            box-shadow:0 2px 5px rgba(46,30,12,.25); opacity:.95; z-index:2;
+            border-left:1px dashed rgba(93,68,41,.35); border-right:1px dashed rgba(93,68,41,.35);
+        }
+        .taped::before{left:18px; transform:rotate(-7deg)}
+        .taped.taped-single::after{right:18px; left:auto; transform:rotate(6deg)}
+
+        /* stat blocks like ledger entries — slightly wonky scraps */
+        .ledger{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+        .ledger-cell{border:1px solid var(--rule-dark); background:rgba(255,248,224,.5); padding:12px 10px; text-align:center; box-shadow:0 1px 0 rgba(255,250,230,.7) inset}
+        .ledger-cell:nth-child(odd){border-radius:2px 9px 3px 8px; transform:rotate(-.4deg)}
+        .ledger-cell:nth-child(even){border-radius:8px 3px 9px 2px; transform:rotate(.4deg)}
+        .ledger-cell .n{font-family:'IM Fell English', serif; font-size:28px; line-height:1}
+        .ledger-cell .l{font-variant:small-caps; letter-spacing:.14em; font-size:11.5px; color:var(--ink-soft)}
+        .ledger-cell.oxblood .n{color:var(--oxblood)} .ledger-cell.olive .n{color:var(--olive)}
+        .ledger-cell.ochre .n{color:var(--ochre)} .ledger-cell.teal .n{color:var(--teal-faded)}
+
+        .species-row{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px dotted var(--rule); font-size:16px}
+        .bar{flex:0 0 90px; height:9px; border:1px solid var(--rule-dark); background:rgba(93,68,41,.15); border-radius:6px; overflow:hidden}
+        .bar i{display:block; height:100%; background:repeating-linear-gradient(45deg, var(--olive) 0 5px, #4c572c 5px 10px)}
+
+        .badge{display:inline-block; font-variant:small-caps; letter-spacing:.1em; font-size:12.5px; font-weight:700; padding:3px 10px; border-radius:20px; border:1px solid var(--rule-dark)}
+        .badge.confident{background:var(--olive); color:#f3ead0; border-color:#3e4726}
+        .badge.doubt{background:#c9a227; color:#2e2113; border-color:#7a5f14}
+        .badge.ink{background:var(--ink); color:var(--paper-light)}
+        .badge.paper{background:rgba(0,0,0,.62); color:#f3ead0; border-color:rgba(0,0,0,.4)}
+
+        .btn{
+            display:inline-block; font-family:'IM Fell English', serif; font-variant:small-caps; letter-spacing:.1em; font-size:15px;
+            padding:10px 18px; border:0; cursor:pointer; text-decoration:none;
+            background:transparent; color:#f0e3c2;
+            position:relative; isolation:isolate;
+        }
+        .btn::before{
+            content:""; position:absolute; inset:0; z-index:-1;
+            background:linear-gradient(180deg, #3d2d18, #2b1f0f);
+            border-radius:4px 10px 5px 11px / 9px 5px 10px 6px;
+            box-shadow:0 3px 0 #140d04, 0 6px 12px rgba(0,0,0,.3);
+            filter:url(#deckle-nav);
+        }
+        .btn:hover::before{filter:url(#deckle-nav) brightness(1.25)} .btn:active{transform:translateY(2px)}
+        .btn.oxblood::before{background:linear-gradient(180deg, #8f3a2b, #5e2115)} .btn.olive::before{background:linear-gradient(180deg, #6d7a44, #48531f)}
+        .btn.ghost{color:var(--ink)} .btn.ghost::before{background:rgba(255,248,224,.5); box-shadow:none; border:1px solid var(--rule-dark)}
+        .btn.small{padding:6px 11px; font-size:13.5px}
+
+        select, input[type=text], input[type=number], input:not([type]){
+            font-family:inherit; font-size:15.5px; color:var(--ink);
+            background:#f8f0d8; border:1px solid var(--rule-dark); border-radius:2px; padding:8px 10px;
+            box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 2px 4px rgba(93,68,41,.15);
+        }
+        input[type=range]{accent-color:var(--oxblood)}
+        label.flabel{display:block; font-variant:small-caps; letter-spacing:.12em; font-size:13px; font-weight:700; color:var(--ink-soft); margin-bottom:4px}
+        .help{font-size:13.5px; font-style:italic; color:var(--ink-soft); margin:5px 0 0}
+        .field{margin-bottom:14px}
+
+        .sep{border:0; border-top:1px solid var(--rule-dark); border-bottom:1px solid rgba(246,238,218,.7); height:3px; margin:16px 0}
+        .fig{font-variant:small-caps; letter-spacing:.18em; font-size:12px; color:var(--ink-soft); text-align:center; margin-top:8px}
+        .note-scrap{
+            font-family:'Caveat', cursive; font-size:19px; color:#3f2f1c; background:linear-gradient(180deg,#f4e9cd,#e7d6ab);
+            border:1px solid rgba(93,68,41,.5); padding:10px 14px; transform:rotate(-.6deg);
+            box-shadow:0 6px 14px rgba(46,30,12,.25); border-radius:1px 6px 2px 8px;
+        }
+        .empty-folio{text-align:center; padding:44px 20px; font-style:italic; color:var(--ink-soft)}
+        .empty-folio i{font-size:34px; display:block; margin-bottom:10px; color:var(--rule-dark)}
+
+        table.ledger-table{width:100%; border-collapse:collapse; font-size:15px}
+        table.ledger-table td{padding:8px 2px; border-bottom:1px dotted var(--rule)}
+        table.ledger-table td:last-child{text-align:right; font-weight:700}
+
+        details.field-details{border:1px dashed var(--rule-dark); border-radius:3px; padding:8px 10px; background:rgba(255,248,224,.4)}
+        details.field-details summary{cursor:pointer; font-variant:small-caps; letter-spacing:.08em; font-weight:700; color:var(--oxblood)}
+        pre.slab{background:#221809; color:#d9c491; border:1px solid #120c04; border-radius:3px; padding:12px; overflow:auto; font-size:12px; line-height:1.5; max-height:380px}
+
+        .pagination{display:flex; justify-content:center; align-items:center; gap:12px; margin-top:22px; font-variant:small-caps; letter-spacing:.12em}
+        .pagination a{color:var(--ink); text-decoration:none; border:1px solid var(--rule-dark); background:var(--paper-light); padding:7px 16px; border-radius:2px; box-shadow:0 2px 0 rgba(46,30,12,.4)}
+        .pagination a:hover{background:#fff7e0}
+
+        .two-col{display:grid; gap:20px; grid-template-columns:1fr}
+        @media(min-width:960px){ .two-col{grid-template-columns:1.55fr 1fr} .two-even{grid-template-columns:1fr 1fr} }
+        .two-even{display:grid; gap:20px; grid-template-columns:1fr}
+        @media(min-width:960px){ .two-even{grid-template-columns:1fr 1fr} }
+
+        .recent-item{display:flex; gap:12px; padding:10px; border:1px solid rgba(93,68,41,.4); background:rgba(255,248,224,.42); border-radius:3px; margin-bottom:10px}
+        .recent-item img{width:74px; height:74px; object-fit:cover; border:1px solid #2b1e0f; outline:2px solid rgba(216,185,106,.4); outline-offset:2px; background:#241a0d; flex:0 0 74px}
+        .recent-item .who{display:flex; justify-content:space-between; align-items:center; gap:8px}
+        .recent-item .who b{font-variant:small-caps; letter-spacing:.06em; font-size:18px}
+        .recent-item .meta{font-size:13.5px; font-style:italic; color:var(--ink-soft)}
+
+        footer.colophon{text-align:center; margin-top:28px; color:#e8d9b4; font-size:13.5px; text-shadow:0 1px 0 rgba(0,0,0,.5)}
+        footer.colophon .rule{border-top:1px solid rgba(232,217,180,.5); max-width:520px; margin:0 auto 10px}
+        footer.colophon b{font-variant:small-caps; letter-spacing:.2em}
+
+        .live-dot{display:inline-block; width:10px; height:10px; border-radius:50%; background:#7da23f; box-shadow:0 0 0 4px rgba(125,162,63,.25); animation:pulse 1.6s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+        canvas{max-width:100%}
     </style>
 </head>
-<body class="bg-gradient-to-br from-green-50 to-blue-50 min-h-screen">
-    <nav class="bg-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <i class="fas fa-feather text-green-600 text-2xl mr-3"></i>
-                    <span class="font-bold text-xl text-gray-800">Seitz Sparrows</span>
-                    <span class="ml-3 text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Pi 3B • Local AI</span>
-                </div>
-                <div class="flex items-center space-x-1 sm:space-x-4">
-                    <a href="/" class="px-3 py-2 rounded-md text-sm font-medium {% if request.path == '/' %}bg-green-100 text-green-800{% else %}text-gray-600 hover:bg-gray-100{% endif %}"><i class="fas fa-home mr-1"></i> Live</a>
-                    <a href="/gallery" class="px-3 py-2 rounded-md text-sm font-medium {% if '/gallery' in request.path %}bg-green-100 text-green-800{% else %}text-gray-600 hover:bg-gray-100{% endif %}"><i class="fas fa-images mr-1"></i> Gallery</a>
-                    <a href="/analytics" class="px-3 py-2 rounded-md text-sm font-medium {% if '/analytics' in request.path %}bg-green-100 text-green-800{% else %}text-gray-600 hover:bg-gray-100{% endif %}"><i class="fas fa-chart-bar mr-1"></i> Analytics</a>
-                    <a href="/settings" class="px-3 py-2 rounded-md text-sm font-medium {% if '/settings' in request.path %}bg-green-100 text-green-800{% else %}text-gray-600 hover:bg-gray-100{% endif %}"><i class="fas fa-cog mr-1"></i> Settings</a>
-                </div>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <filter id="deckle-plate" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="4" seed="7" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="deckle-mid" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.015 0.045" numOctaves="4" seed="11" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="deckle-heavy" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.02 0.055" numOctaves="5" seed="4" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="deckle-nav" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.08 0.15" numOctaves="3" seed="9" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+    <div class="folio">
+        <header class="masthead">
+            <div class="mast-kicker">Field observations &nbsp;·&nbsp; Atlanta backyard &nbsp;·&nbsp; Vol. I</div>
+            <div class="mast-title">Seitz Sparrows</div>
+            <div class="mast-sub">A field guide to visitors at the feeder — motion-gated, locally identified, pasted in by hand</div>
+            <hr class="mast-rule">
+            <nav class="mast-nav">
+                <a href="/" class="{% if request.path == '/' %}active{% endif %}"><i class="fas fa-feather mr-1"></i> Pl. I — Live</a>
+                <a href="/gallery" class="{% if '/gallery' in request.path %}active{% endif %}"><i class="fas fa-images mr-1"></i> Pl. II — Gallery</a>
+                <a href="/analytics" class="{% if '/analytics' in request.path %}active{% endif %}"><i class="fas fa-chart-bar mr-1"></i> Pl. III — Analytics</a>
+                <a href="/settings" class="{% if '/settings' in request.path %}active{% endif %}"><i class="fas fa-cog mr-1"></i> Pl. IV — Settings</a>
+            </nav>
+            <div class="mast-meta">
+                <span>Pi 3B · Local TFLite · No cloud</span>
+                <span>Paper bag ed. — 1900s plate style</span>
+                <span>Motion → Detect → Track → Best-frame → Species</span>
             </div>
-        </div>
-    </nav>
+        </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {% block content %}{% endblock %}
-    </main>
+        <main>
+            {% block content %}{% endblock %}
+        </main>
 
-    <footer class="bg-white border-t mt-12">
-        <div class="max-w-7xl mx-auto px-4 py-6 text-center text-sm text-gray-500">
-            <p>Seitz Sparrows • Raspberry Pi 3 Model B + Camera Module 3 • Two-stage pipeline: Motion → Bird Det → IoU Tracking → Best-Frame → Species (AIY 964)</p>
-            <p class="mt-1">Local TFLite inference • No cloud dependency • Atlanta backyard tuned</p>
-        </div>
-    </footer>
+        <footer class="colophon">
+            <div class="rule"></div>
+            <b>Seitz Sparrows</b> · Raspberry Pi 3 Model B + Camera Module 3 · Two-stage pipeline: Motion → Bird Det → IoU Tracking → Best-Frame → Species (AIY 964)<br>
+            <span style="font-style:italic">Local TFLite inference · Atlanta backyard tuned · Pasted 2026</span>
+        </footer>
+    </div>
     {% block scripts %}{% endblock %}
 </body>
 </html>

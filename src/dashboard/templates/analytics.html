@@ -1,71 +1,95 @@
 {% extends "base.html" %}
 {% block title %}Analytics - Seitz Sparrows{% endblock %}
 {% block content %}
-<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-    <h1 class="text-2xl font-bold text-gray-800">Visit Analytics</h1>
-    <form method="GET" class="flex items-center gap-2">
-        <label for="speciesFilter" class="text-sm text-gray-600">Filter by species:</label>
-        <select id="speciesFilter" name="species" onchange="onSpeciesChange(this.value)" class="border rounded-lg px-3 py-2 text-sm bg-white">
-            <option value="all" {% if current_species=='all' %}selected{% endif %}>All species</option>
-            {% for sp in species_list %}
-            <option value="{{ sp }}" {% if current_species==sp %}selected{% endif %}>{{ sp }}</option>
-            {% endfor %}
-            <option value="unknown" {% if current_species=='unknown' %}selected{% endif %}>Unknown / Low conf</option>
-        </select>
-        <noscript><button type="submit" class="px-3 py-2 bg-white rounded-lg shadow text-sm">Apply</button></noscript>
-    </form>
-</div>
+<section class="plate">
+    <div class="plate-inner">
+        <div class="plate-head">
+            <div>
+                <div class="plate-no">Plate III — Tabulated from the day-book</div>
+                <h1 class="plate-title">Visit Analytics</h1>
+            </div>
+            <form method="GET" style="display:flex; gap:8px; align-items:center">
+                <label for="speciesFilter" class="flabel" style="margin:0">Filter by species</label>
+                <select id="speciesFilter" name="species" onchange="onSpeciesChange(this.value)">
+                    <option value="all" {% if current_species=='all' %}selected{% endif %}>All species</option>
+                    {% for sp in species_list %}
+                    <option value="{{ sp }}" {% if current_species==sp %}selected{% endif %}>{{ sp }}</option>
+                    {% endfor %}
+                    <option value="unknown" {% if current_species=='unknown' %}selected{% endif %}>Unknown / Low conf</option>
+                </select>
+                <noscript><button type="submit" class="btn small ghost">Apply</button></noscript>
+            </form>
+        </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="bg-white rounded-xl shadow-lg p-6">
-        <h3 class="font-semibold mb-4">Visits by Hour (peak times)</h3>
-        <canvas id="hourChart" height="200"></canvas>
-    </div>
-    <div class="bg-white rounded-xl shadow-lg p-6">
-        <h3 class="font-semibold mb-4">Species Frequency</h3>
-        <canvas id="speciesChart" height="200"></canvas>
-    </div>
-    <div class="bg-white rounded-xl shadow-lg p-6">
-        <h3 class="font-semibold mb-4">Last 7 Days</h3>
-        <canvas id="dailyChart" height="200"></canvas>
-    </div>
-    <div class="bg-white rounded-xl shadow-lg p-6">
-        <h3 class="font-semibold mb-4">Last 30 Days</h3>
-        <canvas id="daily30Chart" height="200"></canvas>
-    </div>
-    <div class="bg-white rounded-xl shadow-lg p-6">
-        <h3 class="font-semibold mb-4">Summary Stats</h3>
-        <div class="space-y-3 text-sm">
-            <div class="flex justify-between border-b pb-2"><span>Total visits</span><strong id="sumTotal">{{ stats.total_visits }}</strong></div>
-            <div class="flex justify-between border-b pb-2"><span>Unknown / low-conf count</span><strong id="sumUnknown">{{ stats.unknown_count }} ({{ "%.1f"|format(stats.unknown_rate*100) }}%)</strong></div>
-            <div class="flex justify-between border-b pb-2"><span>Species observed (confident)</span><strong id="sumSpecies">{{ stats.species_frequency|length }}</strong></div>
-            <div class="mt-4 text-xs text-gray-500">
-                <p>Confidence threshold: 85-90% avoids false labels from species classifier which has no "not bird" output (per blueprint Section 3). Object detector gate (SSD >70%) already filters non-bird motion.</p>
-                <p class="mt-2">Best-frame scoring: sharpness weight 0.5, size 0.35, position 0.15. Edge clip margin 5%. Grace 3-5s IoU tracking prevents recounting same bird but may merge high-traffic turnover—tune grace shorter if merges seen.</p>
+        <div class="grid-2">
+            <div class="plate tear-1">
+                <div class="plate-no">Fig. A — Visits by hour (peak times)</div>
+                <canvas id="hourChart" height="200"></canvas>
+                <div class="fig">dawn chorus at left · dusk at right</div>
+            </div>
+            <div class="plate">
+                <div class="plate-no">Fig. B — Species frequency</div>
+                <canvas id="speciesChart" height="200"></canvas>
+                <div class="fig">confident IDs only</div>
+            </div>
+            <div class="plate tear-2">
+                <div class="plate-no">Fig. C — Last 7 days</div>
+                <canvas id="dailyChart" height="200"></canvas>
+            </div>
+            <div class="plate">
+                <div class="plate-no">Fig. D — Last 30 days</div>
+                <canvas id="daily30Chart" height="200"></canvas>
+            </div>
+        </div>
+
+        <div class="two-even" style="margin-top:20px">
+            <div class="plate tear-3">
+                <div class="plate-no">Summary tally</div>
+                <h3 class="plate-title" style="font-size:20px">Summary Stats</h3>
+                <hr class="sep">
+                <table class="ledger-table">
+                    <tr><td>Total visits</td><td id="sumTotal">{{ stats.total_visits }}</td></tr>
+                    <tr><td>Unknown / low-conf</td><td id="sumUnknown">{{ stats.unknown_count }} ({{ "%.1f"|format(stats.unknown_rate*100) }}%)</td></tr>
+                    <tr><td>Species observed</td><td id="sumSpecies">{{ stats.species_frequency|length }}</td></tr>
+                </table>
+                <p class="help">Confidence 85–90% avoids false labels — classifier has no “not bird” output (blueprint §3). Object gate (SSD &gt;70%) already filters non-bird motion.</p>
+                <p class="help">Best-frame: sharpness 0.5 · size 0.35 · position 0.15. Edge clip 5%. Grace 3–5s IoU tracking; shorten grace if high-traffic merges seen.</p>
+                <div class="note-scrap" style="margin-top:10px">peaks around 9am — put fresh seed out before!</div>
+            </div>
+            <div class="plate">
+                <div class="plate-no">Day-book transcript</div>
+                <h3 class="plate-title" style="font-size:20px">Raw Stats JSON</h3>
+                <hr class="sep">
+                <pre id="statsJson" class="slab">{{ stats | tojson(indent=2) }}</pre>
             </div>
         </div>
     </div>
-</div>
-
-<div class="mt-6 bg-white rounded-xl shadow-lg p-6">
-    <h3 class="font-semibold mb-4">Raw Stats JSON</h3>
-    <pre id="statsJson" class="bg-gray-50 p-4 rounded text-xs overflow-auto max-h-96">{{ stats | tojson(indent=2) }}</pre>
-</div>
+</section>
 {% endblock %}
 {% block scripts %}
 <script>
 let stats = {{ stats | tojson }};
 let hourChart, speciesChart, dailyChart, daily30Chart;
 
+if (window.Chart && Chart.defaults) {
+    Chart.defaults.color = '#4a3520';
+    Chart.defaults.borderColor = 'rgba(93,68,41,.25)';
+    Chart.defaults.font.family = "'Cormorant Garamond', Georgia, serif";
+    Chart.defaults.font.size = 13;
+}
+
 function fmtMD(day){
-    // 'YYYY-MM-DD' -> 'MM/DD'; already-short values pass through
     if(!day) return day;
     const m = String(day).match(/(\d{4})-(\d{2})-(\d{2})/);
     if(m) return `${m[2]}/${m[3]}`;
     return String(day);
 }
 
+const INK='#2e2113', OLIVE='#5d6a38', OXBLOOD='#772d20', OCHRE='#a97a24', TEAL='#4f6b66';
+const PALETTE=['#5d6a38','#772d20','#a97a24','#4f6b66','#8a6742','#7a5a8a','#3f6b8a','#6b8a3f'];
+
 function buildCharts(s){
+    if(!window.Chart) return;
     if(hourChart) hourChart.destroy();
     if(speciesChart) speciesChart.destroy();
     if(dailyChart) dailyChart.destroy();
@@ -74,23 +98,23 @@ function buildCharts(s){
     const hourData = s.hourly_distribution.map(d => d.count);
     hourChart = new Chart(document.getElementById('hourChart'), {
         type: 'bar',
-        data: {labels: hourLabels, datasets:[{label:'Visits', data: hourData, backgroundColor:'rgba(34,197,94,0.6)', borderColor:'rgba(34,197,94,1)', borderWidth:1}]},
-        options:{responsive:true, scales:{y:{beginAtZero:true}}}
+        data: {labels: hourLabels, datasets:[{label:'Visits', data: hourData, backgroundColor:'rgba(93,106,56,.75)', borderColor:'#3e4726', borderWidth:1}]},
+        options:{responsive:true, scales:{y:{beginAtZero:true, grid:{color:'rgba(93,68,41,.2)'}}}, plugins:{legend:{labels:{boxWidth:12}}}}
     });
 
     const speciesLabels = s.species_frequency.map(x => x.species);
     const speciesCounts = s.species_frequency.map(x => x.count);
     speciesChart = new Chart(document.getElementById('speciesChart'), {
         type: 'doughnut',
-        data: {labels: speciesLabels.length ? speciesLabels : ['No data'], datasets:[{data: speciesCounts.length ? speciesCounts : [1], backgroundColor:['#22c55e','#3b82f6','#eab308','#a855f7','#ef4444','#06b6d4','#f97316','#84cc16']}]},
-        options:{responsive:true}
+        data: {labels: speciesLabels.length ? speciesLabels : ['No data'], datasets:[{data: speciesCounts.length ? speciesCounts : [1], backgroundColor: PALETTE, borderColor:'#ece0c0', borderWidth:2}]},
+        options:{responsive:true, plugins:{legend:{position:'right', labels:{boxWidth:12}}}}
     });
 
     const dailyLabels = (s.daily_last_7 || []).map(d => fmtMD(d.day));
     const dailyData = (s.daily_last_7 || []).map(d => d.count);
     dailyChart = new Chart(document.getElementById('dailyChart'), {
         type: 'line',
-        data: {labels: dailyLabels, datasets:[{label:'Visits', data: dailyData, fill:true, backgroundColor:'rgba(34,197,94,0.2)', borderColor:'#22c55e', tension:0.3}]},
+        data: {labels: dailyLabels, datasets:[{label:'Visits', data: dailyData, fill:true, backgroundColor:'rgba(169,122,36,.22)', borderColor:OCHRE, tension:0.3, pointBackgroundColor:OXBLOOD}]},
         options:{responsive:true, scales:{y:{beginAtZero:true}}}
     });
 
@@ -98,7 +122,7 @@ function buildCharts(s){
     const daily30Data = (s.daily_last_30 || []).map(d => d.count);
     daily30Chart = new Chart(document.getElementById('daily30Chart'), {
         type: 'line',
-        data: {labels: daily30Labels, datasets:[{label:'Visits', data: daily30Data, fill:true, backgroundColor:'rgba(34,197,94,0.2)', borderColor:'#22c55e', tension:0.3}]},
+        data: {labels: daily30Labels, datasets:[{label:'Visits', data: daily30Data, fill:true, backgroundColor:'rgba(93,106,56,.18)', borderColor:OLIVE, tension:0.3, pointBackgroundColor:INK}]},
         options:{responsive:true, scales:{y:{beginAtZero:true}}}
     });
     document.getElementById('statsJson').textContent = JSON.stringify(s, null, 2);
@@ -117,7 +141,6 @@ async function onSpeciesChange(value){
         stats = await res.json();
         buildCharts(stats);
     }catch(e){
-        // Fallback to full reload if fetch fails
         window.location.href = url.toString();
     }
 }
