@@ -41,13 +41,13 @@
             <div class="plate-inner">
                 <div class="plate-head">
                     <div>
-                        <div class="plate-no">Plate I · Fig. 2 — Recent entries</div>
-                        <h3 class="plate-title"><i class="fas fa-clock"></i> Recent Visits <span style="font-size:15px; font-style:italic; color:var(--ink-soft)">(last 10)</span></h3>
+                        <div class="plate-no">Plate I · Fig. 2 — Today's entries</div>
+                        <h3 class="plate-title"><i class="fas fa-clock"></i> Today's Visits <span style="font-size:15px; font-style:italic; color:var(--ink-soft)">({{ recent|length }} today)</span></h3>
                     </div>
                 </div>
                 <div id="recentList">
                     {% for v in recent %}
-                    <div class="recent-item">
+                    <a class="recent-item" href="/visit/{{ v.id }}">
                         <img src="/{{ v.best_image_path }}" alt="{{ v.species }}" onerror="this.src='https://via.placeholder.com/64?text={{ v.species[:1] }}'">
                         <div style="flex:1; min-width:0">
                             <div class="who">
@@ -57,9 +57,9 @@
                             <div class="meta">{{ v.timestamp|short_datetime }} · {{ v.duration_sec|round(1) }}s visit · {{ v.num_candidates }} frames</div>
                             <div class="meta" style="opacity:.75">sharp {{ v.sharpness|round(1) }}</div>
                         </div>
-                    </div>
+                    </a>
                     {% else %}
-                    <div class="empty-folio"><i class="fas fa-feather"></i>No visits yet. Start pipeline on the Pi: <code>python src/main.py</code></div>
+                    <div class="empty-folio"><i class="fas fa-feather"></i>No visits today yet. Start pipeline on the Pi: <code>python src/main.py</code></div>
                     {% endfor %}
                 </div>
             </div>
@@ -100,22 +100,6 @@
             </div>
         </section>
 
-        <section class="plate tear-2">
-            <div class="plate-inner">
-                <div class="plate-no">Apparatus</div>
-                <h3 class="plate-title">Pipeline Health</h3>
-                <hr class="sep">
-                <table class="ledger-table">
-                    <tr><td>Motion gate</td><td>320×240 frame diff</td></tr>
-                    <tr><td>Bird detector</td><td>TFLite SSD MBv2 &gt;70%</td></tr>
-                    <tr><td>Tracking</td><td>IoU 0.3 · grace 4.0s</td></tr>
-                    <tr><td>Best-frame</td><td>Laplacian + size + edge</td></tr>
-                    <tr><td>Species</td><td>AIY V1/3 · 964 classes</td></tr>
-                </table>
-                <p class="help" style="margin-top:10px"><a href="/api/health">/api/health →</a> · <a href="/api/stats">/api/stats →</a></p>
-                <div class="note-scrap" style="margin-top:10px">runs cool all day on the old Pi 3 — no cloud needed!</div>
-            </div>
-        </section>
     </div>
 </div>
 {% endblock %}

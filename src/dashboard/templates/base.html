@@ -114,7 +114,6 @@
         .mast-nav a.active{color:var(--paper-light)}
         .mast-nav a.active::before{background:linear-gradient(180deg,#43321b,#241a0c); box-shadow:0 3px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(216,185,106,.35)}
         .mast-nav a.active i{color:#d8b96a}
-        .mast-meta{display:flex; justify-content:space-between; gap:10px; font-size:12.5px; color:var(--ink-soft); font-variant:small-caps; letter-spacing:.14em; margin-top:10px; border-top:1px dotted var(--rule); padding-top:8px; flex-wrap:wrap}
 
         main{margin-top:22px}
 
@@ -156,7 +155,8 @@
         .grid-cards{display:grid; grid-template-columns:1fr; gap:20px}
         @media(min-width:760px){ .grid-2{grid-template-columns:1fr 1fr} .grid-cards{grid-template-columns:repeat(2,1fr)} }
         @media(min-width:1080px){ .grid-3{grid-template-columns:1.7fr 1fr} .grid-cards{grid-template-columns:repeat(3,1fr)} }
-        @media(min-width:1300px){ .grid-cards.cols-4{grid-template-columns:repeat(4,1fr)} }
+        /* gallery stays max 2-across even on wide screens so bird photos stay large */
+        @media(min-width:1080px){ .grid-cards.cols-4{grid-template-columns:repeat(2,1fr)} }
 
         /* specimen photo frames */
         .specimen{
@@ -247,6 +247,19 @@
 
         details.field-details{border:1px dashed var(--rule-dark); border-radius:3px; padding:8px 10px; background:rgba(255,248,224,.4)}
         details.field-details summary{cursor:pointer; font-variant:small-caps; letter-spacing:.08em; font-weight:700; color:var(--oxblood)}
+        /* popover: opened predictions float above the grid, card keeps its size */
+        details.field-details{position:relative}
+        details.field-details[open] .details-pop{
+            position:absolute; top:calc(100% + 6px); left:-6px; right:-6px; z-index:40;
+            background:linear-gradient(180deg, var(--paper-light), var(--paper));
+            border:1px solid var(--rule-dark); border-radius:3px;
+            box-shadow:0 14px 28px rgba(46,30,12,.45);
+            padding:8px; max-height:280px; overflow:auto;
+        }
+        details.field-details[open] .details-pop .slab{max-height:none}
+        /* lift the open card above its grid siblings (each .plate-inner is
+           its own stacking context, so inner z-index alone can't escape) */
+        .plate:has(details[open]){z-index:50}
         pre.slab{background:#221809; color:#d9c491; border:1px solid #120c04; border-radius:3px; padding:12px; overflow:auto; font-size:12px; line-height:1.5; max-height:380px}
 
         .pagination{display:flex; justify-content:center; align-items:center; gap:12px; margin-top:22px; font-variant:small-caps; letter-spacing:.12em}
@@ -259,6 +272,8 @@
         @media(min-width:960px){ .two-even{grid-template-columns:1fr 1fr} }
 
         .recent-item{display:flex; gap:12px; padding:10px; border:1px solid rgba(93,68,41,.4); background:rgba(255,248,224,.42); border-radius:3px; margin-bottom:10px}
+        a.recent-item{text-decoration:none; color:inherit}
+        a.recent-item:hover{background:rgba(255,248,224,.8); border-color:var(--rule-dark)}
         .recent-item img{width:74px; height:74px; object-fit:cover; border:1px solid #2b1e0f; outline:2px solid rgba(216,185,106,.4); outline-offset:2px; background:#241a0d; flex:0 0 74px}
         .recent-item .who{display:flex; justify-content:space-between; align-items:center; gap:8px}
         .recent-item .who b{font-variant:small-caps; letter-spacing:.06em; font-size:18px}
@@ -307,11 +322,7 @@
                 <a href="/analytics" class="{% if '/analytics' in request.path %}active{% endif %}"><i class="fas fa-chart-bar mr-1"></i> Pl. III — Analytics</a>
                 <a href="/settings" class="{% if '/settings' in request.path %}active{% endif %}"><i class="fas fa-cog mr-1"></i> Pl. IV — Settings</a>
             </nav>
-            <div class="mast-meta">
-                <span>Pi 3B · Local TFLite · No cloud</span>
-                <span>Paper bag ed. — 1900s plate style</span>
-                <span>Motion → Detect → Track → Best-frame → Species</span>
-            </div>
+
         </header>
 
         <main>

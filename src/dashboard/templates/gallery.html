@@ -48,8 +48,10 @@
                     </div>
                     <details class="field-details" style="margin-top:8px">
                         <summary>Top-3 predictions</summary>
-                        <pre class="slab" style="margin-top:8px">{{ v.top_k_json }}</pre>
-                        <pre class="slab">{{ v.bbox_json[:300] }}</pre>
+                        <div class="details-pop">
+                            <pre class="slab" style="margin-top:0">{{ v.top_k_json }}</pre>
+                            <pre class="slab">{{ v.bbox_json[:300] }}</pre>
+                        </div>
                     </details>
                 </div>
             </article>
@@ -74,6 +76,12 @@
 {% endblock %}
 {% block scripts %}
 <script>
+// one popover at a time so opened predictions never stack over each other
+document.querySelectorAll('details.field-details').forEach(d => {
+    d.addEventListener('toggle', () => {
+        if(d.open) document.querySelectorAll('details.field-details').forEach(o => { if(o !== d) o.open = false; });
+    });
+});
 async function deleteVisit(visitId, species){
     if(!confirm(`Delete this ${species} sighting and its photo? This cannot be undone.`)) return;
     if(!confirm('Are you sure? The image file will be permanently deleted.')) return;

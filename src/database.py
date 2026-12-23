@@ -146,6 +146,20 @@ class BirdDatabase:
         rows = cur.fetchall()
         return [_normalize_visit_row(dict(r)) for r in rows]
 
+    def get_todays_visits(self, limit=20) -> List[Dict]:
+        """Visits logged today (local time). Timestamps are stored naive-local."""
+        from datetime import date as _date
+
+        today = _date.today().isoformat()
+        cur = self.conn.cursor()
+        cur.execute(
+            "SELECT * FROM visits WHERE date(timestamp) = ? "
+            "ORDER BY timestamp DESC LIMIT ?",
+            (today, limit),
+        )
+        rows = cur.fetchall()
+        return [_normalize_visit_row(dict(r)) for r in rows]
+
     def get_visit_by_id(self, visit_id: int) -> Optional[Dict]:
         cur = self.conn.cursor()
         cur.execute("SELECT * FROM visits WHERE id=?", (visit_id,))

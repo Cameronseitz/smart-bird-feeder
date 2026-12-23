@@ -44,7 +44,7 @@ def short_datetime(value):
 @app.route("/")
 def index():
     stats = db.get_stats()
-    recent = db.get_recent_visits(limit=10)
+    recent = db.get_todays_visits(limit=20)
     return render_template("index.html", stats=stats, recent=recent)
 
 
